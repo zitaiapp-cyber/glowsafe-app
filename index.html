@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowSafe — Smart Skincare Routine & Ingredient Checker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #faf8f6; color: #1f2937; line-height: 1.5; }
+        nav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e5e4; }
+        .nav-inner { max-width: 960px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; color: #111827; }
+        .badge { font-size: 11px; background: #ffe4e6; color: #be123c; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+        .btn-pro { background: linear-gradient(90deg, #f43f5e, #f59e0b); color: #fff; border: none; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+        header { max-width: 720px; margin: 0 auto; padding: 32px 16px 24px; text-align: center; }
+        header h1 { font-size: 28px; font-weight: 700; color: #111827; line-height: 1.25; }
+        header h1 span { color: #f43f5e; }
+        header p { margin-top: 10px; color: #4b5563; font-size: 15px; }
+        .tabs-wrap { max-width: 720px; margin: 0 auto 24px; padding: 0 16px; }
+        .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #e7e5e4; padding: 6px; border-radius: 16px; }
+        .tab-btn { border: none; background: transparent; padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #4b5563; cursor: pointer; }
+        .tab-btn.active { background: #111827; color: #fff; }
+        main { max-width: 720px; margin: 0 auto; padding: 0 16px 80px; }
+        .card { background: #ffffff; border: 1px solid #ece7e1; border-radius: 24px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .hidden { display: none !important; }
+        h2 { font-size: 18px; font-weight: 700; color: #111827; }
+        .sub { font-size: 12px; color: #6b7280; margin-top: 4px; }
+        .ing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 16px; }
+        .ing-btn { text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px solid #e5e7eb; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .ing-btn.selected { background: #fff1f2; border-color: #f43f5e; color: #be123c; font-weight: 600; }
+        .actions { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-dark { flex: 1; background: #111827; color: #fff; border: none; font-weight: 600; padding: 12px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+        .btn-rose { width: 100%; margin-top: 16px; background: #f43f5e; color: #fff; border: none; font-weight: 600; padding: 12px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+        .btn-outline { padding: 12px 16px; border: 1px solid #d1d5db; background: #fff; border-radius: 12px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .alert { padding: 16px; border-radius: 16px; margin-top: 12px; font-size: 13px; }
+        .alert-safe { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 16px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+        select, input[type="text"], input[type="date"] { width: 100%; border: 1px solid #d1d5db; border-radius: 12px; padding: 10px; font-size: 13px; background: #fff; }
+        .box-am { background: #fffbeb; border: 1px solid #fde68a; padding: 16px; border-radius: 16px; }
+        .box-pm { background: #eef2ff; border: 1px solid #c7d2fe; padding: 16px; border-radius: 16px; }
+        .box-am h3 { color: #78350f; font-size: 14px; margin-bottom: 8px; }
+        .box-pm h3 { color: #312e81; font-size: 14px; margin-bottom: 8px; }
+        ol { padding-left: 18px; font-size: 12px; color: #374151; }
+        ol li { margin-bottom: 6px; }
+        .log-box { margin-top: 16px; background: #fafaf9; border: 1px solid #e7e5e4; padding: 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .log-card { border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; background: #fff; }
+        .log-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+        .exp-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid #e5e7eb; margin-top: 10px; }
+        .exp-item.expired { background: #fef2f2; border-color: #fecaca; }
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+        .modal { background: #fff; border-radius: 24px; max-width: 400px; width: 100%; padding: 24px; position: relative; }
+        .close-btn { position: absolute; top: 16px; right: 16px; border: none; background: none; font-size: 22px; color: #9ca3af; cursor: pointer; }
+        .pro-list { list-style: none; margin-top: 16px; font-size: 13px; color: #374151; }
+        .pro-list li { margin-bottom: 8px; }
+        .pay-link { display: block; text-align: center; width: 100%; margin-top: 20px; background: linear-gradient(90deg, #f43f5e, #f59e0b); color: #fff; font-weight: 700; padding: 14px; border-radius: 12px; text-decoration: none; }
+        .usage-note { font-size: 11px; color: #6b7280; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-inner">
+            <div class="brand">
+                <span>✨</span>
+                <span>GlowSafe</span>
+                <span class="badge">Skincare OS</span>
+            </div>
+            <button onclick="openProModal()" class="btn-pro">Upgrade Pro • $9.99</button>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Stop Ruining Your Skin Barrier with <span>Clashing Actives</span></h1>
+        <p>Check ingredient compatibility, build a safe AM/PM routine, and track your skin progress — 100% private & free.</p>
+    </header>
+
+    <div class="tabs-wrap">
+        <div class="tabs">
+            <button onclick="switchTab('checker')" id="tab-checker" class="tab-btn active">🧪 Clash Check</button>
+            <button onclick="switchTab('routine')" id="tab-routine" class="tab-btn">☀️ AM/PM Plan</button>
+            <button onclick="switchTab('tracker')" id="tab-tracker" class="tab-btn">📸 Skin Log</button>
+            <button onclick="switchTab('expiry')" id="tab-expiry" class="tab-btn">⏳ Expiry</button>
+        </div>
+    </div>
+
+    <main>
+        <!-- TAB 1: INGREDIENT CONFLICT CHECKER -->
+        <section id="sec-checker" class="card">
+            <h2>Select Active Ingredients You Use Together:</h2>
+            <p class="sub">Tap 2 or more ingredients to check if they are safe to layer. (2 free checks included)</p>
+            <div id="ingredient-list" class="ing-grid"></div>
+            <div class="actions">
+                <button onclick="checkConflicts()" class="btn-dark">Check Compatibility</button>
+                <button onclick="clearIngredients()" class="btn-outline">Reset</button>
+            </div>
+            <p id="free-counter" class="usage-note">Free checks remaining: 2 of 2</p>
+            <div id="conflict-result" class="hidden"></div>
+        </section>
+
+        <!-- TAB 2: AM / PM ROUTINE BUILDER -->
+        <section id="sec-routine" class="card hidden">
+            <h2>Build Your Safe Daily Routine</h2>
+            <p class="sub">Choose your skin type & main concern for a dermatologist-style layering order.</p>
+            <div class="grid-2">
+                <div>
+                    <label>Skin Type</label>
+                    <select id="skin-type">
+                        <option value="oily">Oily / Shiny</option>
+                        <option value="dry">Dry / Flaky</option>
+                        <option value="combination">Combination</option>
+                        <option value="sensitive">Sensitive / Redness</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Primary Goal</label>
+                    <select id="skin-goal">
+                        <option value="acne">Clear Acne & Blackheads</option>
+                        <option value="aging">Anti-Aging & Fine Lines</option>
+                        <option value="glow">Dark Spots & Brightening</option>
+                        <option value="barrier">Repair Damaged Barrier</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="generateRoutine()" class="btn-rose">Generate My AM & PM Routine</button>
+            <div id="routine-output" class="grid-2 hidden"></div>
+        </section>
+
+        <!-- TAB 3: PROGRESS & PHOTO TRACKER -->
+        <section id="sec-tracker" class="card hidden">
+            <h2>Weekly Skin Progress Log</h2>
+            <p class="sub">Photos stay 100% on your device (never uploaded to any server).</p>
+            <div class="log-box">
+                <input type="file" id="log-photo" accept="image/*">
+                <input type="text" id="log-note" placeholder="How does your skin feel today? (e.g., Less redness, started Retinol)">
+                <button onclick="saveSkinLog()" class="btn-dark">+ Save Today's Check-in</button>
+            </div>
+            <div id="log-gallery" class="grid-2"></div>
+        </section>
+
+        <!-- TAB 4: PRODUCT EXPIRY (PAO) TRACKER -->
+        <section id="sec-expiry" class="card hidden">
+            <h2>Skincare Expiry Tracker (PAO)</h2>
+            <p class="sub">Expired Vitamin C or Sunscreen causes breakouts. Track when to toss them.</p>
+            <div class="grid-3">
+                <input type="text" id="prod-name" placeholder="Product (e.g., CeraVe Retinol)">
+                <input type="date" id="prod-date">
+                <select id="prod-pao">
+                    <option value="3">3 Months (3M)</option>
+                    <option value="6" selected>6 Months (6M)</option>
+                    <option value="12">12 Months (12M)</option>
+                    <option value="24">24 Months (24M)</option>
+                </select>
+            </div>
+            <button onclick="addProductExpiry()" class="btn-dark" style="width:100%; margin-top:12px;">+ Track Product</button>
+            <div id="expiry-list"></div>
+        </section>
+    </main>
+
+    <!-- PRO UPGRADE MODAL -->
+    <div id="pro-modal" class="modal-bg hidden">
+        <div class="modal">
+            <button onclick="closeProModal()" class="close-btn">&times;</button>
+            <span class="badge" style="background:#fef3c7; color:#92400e;">LIFETIME ACCESS</span>
+            <h3 style="font-size:22px; margin-top:10px; color:#111827;">Unlock GlowSafe Pro ✨</h3>
+            <p class="sub">You've reached the free limit. Upgrade once for unlimited lifetime access.</p>
+            <ul class="pro-list">
+                <li>✅ Unlimited Ingredient Clash Checks</li>
+                <li>✅ Unlimited Weekly Photo Comparisons</li>
+                <li>✅ Unlimited Expiry Reminders</li>
+                <li>✅ Complete AM/PM Layering Guides</li>
+            </ul>
+            <!-- APNA GUMROAD YA LEMON SQUEEZY LINK NICHE PASTE KAREIN -->
+            <a id="payment-btn" href="YOUR_GUMROAD_OR_LEMONSQUEEZY_LINK_HERE" target="_blank" class="pay-link">
+                Get Lifetime Pro — $9.99
+            </a>
+            <p class="usage-note">Instant access • 30-day money-back guarantee</p>
+        </div>
+    </div>
+
+    <script>
+        const ingredients = [
+            "Retinol / Tretinoin", "Vitamin C", "AHA (Glycolic/Lactic)",
+            "BHA (Salicylic Acid)", "Niacinamide", "Hyaluronic Acid",
+            "Benzoyl Peroxide", "Peptides", "Azelaic Acid", "Ceramides"
+        ];
+
+        const conflictRules = [
+            { a: "Retinol / Tretinoin", b: "AHA (Glycolic/Lactic)", level: "danger", msg: "HIGH IRRITATION RISK: Both accelerate cell turnover. Using them together severely damages your skin barrier. Use AHA in AM or alternate nights." },
+            { a: "Retinol / Tretinoin", b: "BHA (Salicylic Acid)", level: "danger", msg: "OVER-EXFOLIATION RISK: Combining Retinol and Salicylic Acid causes extreme dryness and peeling. Use BHA in the morning and Retinol at night." },
+            { a: "Retinol / Tretinoin", b: "Vitamin C", level: "warning", msg: "PH & IRRITATION CLASH: They work best at different pH levels and can irritate skin together. Apply Vitamin C in the morning and Retinol at night." },
+            { a: "Retinol / Tretinoin", b: "Benzoyl Peroxide", level: "danger", msg: "DEACTIVATION WARNING: Benzoyl Peroxide can oxidize and deactivate standard Retinol, making both less effective while causing redness." },
+            { a: "Vitamin C", b: "AHA (Glycolic/Lactic)", level: "warning", msg: "STINGING RISK: Both are acidic. Layering them may cause redness and stinging on sensitive skin. Use Vitamin C in AM and AHA in PM." },
+            { a: "Vitamin C", b: "Benzoyl Peroxide", level: "danger", msg: "OXIDATION CLASH: Benzoyl Peroxide oxidizes Vitamin C immediately, canceling out its brightening benefits." },
+            { a: "AHA (Glycolic/Lactic)", b: "BHA (Salicylic Acid)", level: "warning", msg: "DOUBLE EXFOLIATION: Only use together if formulated in one product. Layering two separate acids can cause chemical burns." }
+        ];
+
+        let selectedIngredients = [];
+        let checkCount = parseInt(localStorage.getItem('glowsafe_checks') || '0');
+
+        function updateCounterUI() {
+            const left = Math.max(0, 2 - checkCount);
+            document.getElementById('free-counter').textContent = `Free checks remaining: ${left} of 2`;
+        }
+
+        function renderIngredients() {
+            const container = document.getElementById('ingredient-list');
+            container.innerHTML = ingredients.map(ing => {
+                const active = selectedIngredients.includes(ing);
+                return `<button onclick="toggleIngredient('${ing}')" class="ing-btn ${active ? 'selected' : ''}">
+                    ${active ? '✓ ' : '+ '}${ing}
+                </button>`;
+            }).join('');
+        }
+
+        function toggleIngredient(ing) {
+            if (selectedIngredients.includes(ing)) {
+                selectedIngredients = selectedIngredients.filter(i => i !== ing);
+            } else {
+                selectedIngredients.push(ing);
+            }
+            renderIngredients();
+        }
+
+        function clearIngredients() {
+            selectedIngredients = [];
+            renderIngredients();
+            document.getElementById('conflict-result').classList.add('hidden');
+        }
+
+        function checkConflicts() {
+            if (selectedIngredients.length < 2) {
+                alert("Please select at least 2 ingredients to check compatibility.");
+                return;
+            }
+            if (checkCount >= 2) {
+                openProModal();
+                return;
+            }
+            checkCount++;
+            localStorage.setItem('glowsafe_checks', checkCount.toString());
+            updateCounterUI();
+
+            const resDiv = document.getElementById('conflict-result');
+            resDiv.classList.remove('hidden');
+            let found = [];
+
+            conflictRules.forEach(rule => {
+                if (selectedIngredients.includes(rule.a) && selectedIngredients.includes(rule.b)) {
+                    found.push(rule);
+                }
+            });
+
+            if (found.length === 0) {
+                resDiv.innerHTML = `<div class="alert alert-safe">
+                    <strong>✅ Safe Combination!</strong>
+                    <p style="margin-top:4px;">None of your selected actives clash. Apply thinnest texture (watery serum) first, followed by thicker creams.</p>
+                </div>`;
+            } else {
+                resDiv.innerHTML = found.map(f => `
+                    <div class="alert ${f.level === 'danger' ? 'alert-danger' : 'alert-warn'}">
+                        <strong>⚠️ ${f.a} + ${f.b}</strong>
+                        <p style="margin-top:4px;">${f.msg}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function generateRoutine() {
+            const type = document.getElementById('skin-type').value;
+            const goal = document.getElementById('skin-goal').value;
+            const out = document.getElementById('routine-output');
+            out.classList.remove('hidden');
+
+            const cleanser = type === 'oily' ? 'Foaming Gel Cleanser' : 'Hydrating Cream Cleanser';
+            const moisturizer = type === 'oily' ? 'Oil-Free Gel Moisturizer' : 'Ceramide Barrier Cream';
+            let amSerum = 'Hyaluronic Acid Serum';
+            let pmTreatment = 'Niacinamide 5% Serum';
+
+            if (goal === 'acne') { amSerum = 'Niacinamide + Zinc'; pmTreatment = 'Salicylic Acid (2-3x/week)'; }
+            if (goal === 'aging') { amSerum = 'Vitamin C + Peptides'; pmTreatment = 'Retinol (Start 2x/week)'; }
+            if (goal === 'glow') { amSerum = 'Vitamin C 10-15%'; pmTreatment = 'Azelaic Acid or Alpha Arbutin'; }
+            if (goal === 'barrier') { amSerum = 'Panthenol + Centella Serum'; pmTreatment = 'Ceramide + Squalane Oil'; }
+
+            out.innerHTML = `
+                <div class="box-am">
+                    <h3>☀️ Morning (AM) — Protect</h3>
+                    <ol>
+                        <li><strong>Cleanse:</strong> ${cleanser}</li>
+                        <li><strong>Treat:</strong> ${amSerum}</li>
+                        <li><strong>Hydrate:</strong> ${moisturizer}</li>
+                        <li><strong>Protect:</strong> Broad Spectrum SPF 50</li>
+                    </ol>
+                </div>
+                <div class="box-pm">
+                    <h3>🌙 Night (PM) — Repair</h3>
+                    <ol>
+                        <li><strong>Cleanse:</strong> Double Cleanse (${cleanser})</li>
+                        <li><strong>Active:</strong> ${pmTreatment}</li>
+                        <li><strong>Lock In:</strong> ${moisturizer}</li>
+                    </ol>
+                </div>
+            `;
+        }
+
+        function saveSkinLog() {
+            const fileInput = document.getElementById('log-photo');
+            const note = document.getElementById('log-note').value.trim();
+            if (!note && !fileInput.files[0]) {
+                alert("Please add a photo or a short note.");
+                return;
+            }
+            const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    storeLog({ date: dateStr, note: note || 'Progress check-in', img: e.target.result });
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                storeLog({ date: dateStr, note: note, img: null });
+            }
+        }
+
+        function storeLog(entry) {
+            const logs = JSON.parse(localStorage.getItem('glowsafe_logs') || '[]');
+            logs.unshift(entry);
+            localStorage.setItem('glowsafe_logs', JSON.stringify(logs.slice(0, 10)));
+            document.getElementById('log-note').value = '';
+            document.getElementById('log-photo').value = '';
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const logs = JSON.parse(localStorage.getItem('glowsafe_logs') || '[]');
+            const gallery = document.getElementById('log-gallery');
+            if (logs.length === 0) {
+                gallery.innerHTML = `<p class="sub" style="grid-column: 1/-1; text-align:center; padding:16px;">No check-ins yet. Add your first skin log above!</p>`;
+                return;
+            }
+            gallery.innerHTML = logs.map((l, idx) => `
+                <div class="log-card">
+                    ${l.img ? `<img src="${l.img}" alt="Skin Log">` : ''}
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:11px; font-weight:700; color:#f43f5e;">${l.date}</span>
+                        <button onclick="deleteLog(${idx})" style="border:none; background:none; font-size:11px; color:#9ca3af; cursor:pointer;">Delete</button>
+                    </div>
+                    <p style="font-size:12px; color:#374151; margin-top:4px;">${l.note}</p>
+                </div>
+            `).join('');
+        }
+
+        function deleteLog(idx) {
+            const logs = JSON.parse(localStorage.getItem('glowsafe_logs') || '[]');
+            logs.splice(idx, 1);
+            localStorage.setItem('glowsafe_logs', JSON.stringify(logs));
+            renderLogs();
+        }
+
+        function addProductExpiry() {
+            const name = document.getElementById('prod-name').value.trim();
+            const openDate = document.getElementById('prod-date').value;
+            const months = parseInt(document.getElementById('prod-pao').value);
+            if (!name || !openDate) { alert("Enter product name and opened date."); return; }
+
+            const exp = new Date(openDate);
+            exp.setMonth(exp.getMonth() + months);
+
+            const items = JSON.parse(localStorage.getItem('glowsafe_expiry') || '[]');
+            items.push({ name, expDate: exp.toISOString().split('T')[0], months });
+            localStorage.setItem('glowsafe_expiry', JSON.stringify(items));
+            document.getElementById('prod-name').value = '';
+            renderExpiry();
+        }
+
+        function renderExpiry() {
+            const items = JSON.parse(localStorage.getItem('glowsafe_expiry') || '[]');
+            const list = document.getElementById('expiry-list');
+            const today = new Date();
+
+            list.innerHTML = items.map((item, idx) => {
+                const isExpired = new Date(item.expDate) < today;
+                return `<div class="exp-item ${isExpired ? 'expired' : ''}">
+                    <div>
+                        <div style="font-weight:600; font-size:13px;">${item.name} <span style="font-size:11px; color:#9ca3af;">(${item.months}M)</span></div>
+                        <div style="font-size:12px; color:${isExpired ? '#dc2626' : '#6b7280'}; font-weight:${isExpired ? '700' : '400'};">
+                            ${isExpired ? '⚠️ EXPIRED on ' : 'Safe until: '}${item.expDate}
+                        </div>
+                    </div>
+                    <button onclick="removeExpiry(${idx})" style="border:none; background:none; font-size:12px; color:#9ca3af; cursor:pointer;">Remove</button>
+                </div>`;
+            }).join('');
+        }
+
+        function removeExpiry(idx) {
+            const items = JSON.parse(localStorage.getItem('glowsafe_expiry') || '[]');
+            items.splice(idx, 1);
+            localStorage.setItem('glowsafe_expiry', JSON.stringify(items));
+            renderExpiry();
+        }
+
+        function switchTab(tab) {
+            ['checker', 'routine', 'tracker', 'expiry'].forEach(t => {
+                document.getElementById('sec-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).classList.remove('active');
+            });
+            document.getElementById('sec-' + tab).classList.remove('hidden');
+            document.getElementById('tab-' + tab).classList.add('active');
+        }
+
+        function openProModal() {
+            document.getElementById('pro-modal').classList.remove('hidden');
+        }
+
+        function closeProModal() {
+            document.getElementById('pro-modal').classList.add('hidden');
+        }
+
+        renderIngredients();
+        updateCounterUI();
+        renderLogs();
+        renderExpiry();
+    </script>
+</body>
+</html>
